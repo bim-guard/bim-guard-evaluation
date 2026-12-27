@@ -258,7 +258,7 @@ llm = [
 [package.metadata]
 requires-dist = [
     { name = "anthropic", marker = "extra == 'llm'", specifier = ">=0.20.0" },
-    { name = "bimguard-core", git = "https://github.com/bim-guard/bimguard-core.git?rev=b31206c" },
+    { name = "bimguard-core", git = "https://github.com/bim-guard/bimguard-core.git?rev=001155e" },
     { name = "debugpy", marker = "extra == 'dev'", specifier = ">=1.8.0" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "doclang", specifier = ">=0.7.3" },
@@ -290,7 +290,7 @@ provides-extras = ["dev", "llm", "e2e"]
 [[package]]
 name = "bimguard-core"
 version = "0.1.0"
-source = { git = "https://github.com/bim-guard/bimguard-core.git?rev=b31206c#b31206c5c3d862abe7731f9d532360fc323f17f7" }
+source = { git = "https://github.com/bim-guard/bimguard-core.git?rev=001155e#001155eb27d823129d794dff61f4bef6167bbdc6" }
 dependencies = [
     { name = "defusedxml" },
     { name = "doclang" },

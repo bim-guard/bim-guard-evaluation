@@ -5,7 +5,7 @@ description = "Evaluation harnesses, NLP annotation capabilities, accuracy scori
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "bimguard-core @ git+https://github.com/bim-guard/bimguard-core.git@b31206c",
+    "bimguard-core @ git+https://github.com/bim-guard/bimguard-core.git@001155e",
     "defusedxml>=0.7.1",
     "doclang>=0.7.3",
     "docling-slim>=2.127.0",
