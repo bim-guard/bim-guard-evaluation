@@ -1,15 +1,16 @@
 name: Deploy evaluation site
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      - "docs/publication/**"
-      - "research/CLAIMS.md"
-      - "research/appendix_c_determinism_investigation.md"
-      - "LIMITATIONS.md"
-      - ".github/workflows/pages.yml"
+  # Automatic GitHub Pages deploys are paused until further notice.
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - "site/**"
+  #     - "docs/publication/**"
+  #     - "research/CLAIMS.md"
+  #     - "research/appendix_c_determinism_investigation.md"
+  #     - "LIMITATIONS.md"
+  #     - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
