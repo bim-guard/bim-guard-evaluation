@@ -5,7 +5,7 @@
 [![Deploy site](https://github.com/bim-guard/bim-guard-evaluation/actions/workflows/pages.yml/badge.svg)](https://github.com/bim-guard/bim-guard-evaluation/actions/workflows/pages.yml)
 [![Core repo](https://img.shields.io/badge/core%20repo-bim-guard%2Fbim--guard-181717?logo=github)](https://github.com/bim-guard/bim-guard)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.11-3776ab?logo=python&logoColor=white)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Evaluation harnesses, NLP annotation capabilities, accuracy scoring, and empirical research validation analysis for the BIM-Guard platform.
 
