@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from nlp_annotation.annotation_schema import (
+from bimguard_core.nlp_annotation.annotation_schema import (
     ConditionAnnotation,
     CrossRefAnnotation,
     DeonticAnnotation,
@@ -26,7 +26,7 @@ from nlp_annotation.annotation_schema import (
     IFCHintAnnotation,
     ParagraphAnnotation,
 )
-from nlp_annotation.doclang_annotator import (
+from bimguard_core.nlp_annotation.doclang_annotator import (
     _HEAD_TAG_ORDER,
     DOCLANG_NS,
     DocLangAnnotator,

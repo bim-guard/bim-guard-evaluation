@@ -17,12 +17,12 @@ from eval_config import build_result, write_result  # noqa: E402
 _START = time.perf_counter()
 
 try:
-    from nlp_annotation.condition_parser import ConditionParser
-    from nlp_annotation.cross_ref_resolver import CrossRefResolver
-    from nlp_annotation.deontic_extractor import DeonticExtractor
-    from nlp_annotation.dependency_mapper import DependencyMapper
-    from nlp_annotation.dimension_extractor import DimensionExtractor
-    from nlp_annotation.doclang_annotator import DocLangAnnotator, parse_otsl_table_text
+    from bimguard_core.nlp_annotation.condition_parser import ConditionParser
+    from bimguard_core.nlp_annotation.cross_ref_resolver import CrossRefResolver
+    from bimguard_core.nlp_annotation.deontic_extractor import DeonticExtractor
+    from bimguard_core.nlp_annotation.dependency_mapper import DependencyMapper
+    from bimguard_core.nlp_annotation.dimension_extractor import DimensionExtractor
+    from bimguard_core.nlp_annotation.doclang_annotator import DocLangAnnotator, parse_otsl_table_text
 except ImportError:
     from app.modules.nlp_annotation.condition_parser import ConditionParser
     from app.modules.nlp_annotation.cross_ref_resolver import CrossRefResolver
@@ -30,7 +30,7 @@ except ImportError:
     from app.modules.nlp_annotation.dependency_mapper import DependencyMapper
     from app.modules.nlp_annotation.dimension_extractor import DimensionExtractor
 
-    from nlp_annotation.doclang_annotator import DocLangAnnotator, parse_otsl_table_text
+    from bimguard_core.nlp_annotation.doclang_annotator import DocLangAnnotator, parse_otsl_table_text
 
 de = DeonticExtractor()
 cp = ConditionParser()

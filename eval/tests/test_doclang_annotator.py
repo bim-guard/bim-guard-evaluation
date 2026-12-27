@@ -13,7 +13,7 @@ from pathlib import Path
 from doclang import validate
 
 from eval.label_studio_bridge import LabelStudioBridge
-from nlp_annotation.doclang_annotator import DocLangAnnotator, parse_otsl_table_text
+from bimguard_core.nlp_annotation.doclang_annotator import DocLangAnnotator, parse_otsl_table_text
 
 SAMPLE_DOCLANG_XML = """<doclang xmlns="https://www.doclang.ai/ns/v0" version="0.7">
   <heading level="1">9.8. Stairs and Ramps</heading>
