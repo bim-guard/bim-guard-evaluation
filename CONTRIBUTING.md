@@ -1,7 +1,7 @@
 # Contributing to bim-guard-evaluation
 
 Thanks for your interest in contributing! This repository is the research, evaluation,
-and accuracy-benchmarking companion to [bim-guard](https://github.com/maicen/bim-guard)
+and accuracy-benchmarking companion to [bim-guard](https://github.com/bim-guard/bim-guard)
 (the core platform). See the README's "Overview" and "Related Repositories" sections for
 how the two fit together, and `CLAUDE.md`'s "Strict Scope Delineation" for what belongs
 here vs. in `bim-guard` itself.
@@ -20,7 +20,7 @@ research toolkit that runs directly on your machine.
   the core platform's compute engines or live API (most of them). Clone it as a sibling
   directory, or point `BIMGUARD_PATH` at wherever it lives:
   ```bash
-  git clone https://github.com/maicen/bim-guard.git  # as a sibling of this repo
+  git clone https://github.com/bim-guard/bim-guard.git  # as a sibling of this repo
   # or, if it's elsewhere:
   export BIMGUARD_PATH="/path/to/bim-guard"           # Windows (PowerShell): $env:BIMGUARD_PATH="C:\path\to\bim-guard"
   ```
@@ -35,7 +35,7 @@ research toolkit that runs directly on your machine.
 ## Setup
 
 ```bash
-git clone https://github.com/maicen/bim-guard-evaluation.git
+git clone https://github.com/bim-guard/bim-guard-evaluation.git
 cd bim-guard-evaluation
 
 uv sync                    # or: uv sync --all-extras for the llm/dev extras

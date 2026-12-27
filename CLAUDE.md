@@ -4,7 +4,7 @@ This file provides guidance for AI coding agents working in the `bim-guard-evalu
 
 ## Repository Purpose & Scope
 
-`bim-guard-evaluation` is the dedicated research, evaluation, and accuracy benchmarking companion to [BIM-Guard](https://github.com/maicen/bim-guard).
+`bim-guard-evaluation` is the dedicated research, evaluation, and accuracy benchmarking companion to [BIM-Guard](https://github.com/bim-guard/bim-guard).
 
 ### Strict Scope Delineation
 

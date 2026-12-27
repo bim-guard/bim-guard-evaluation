@@ -3,7 +3,7 @@
 **Author:** Osama Ata
 **Date:** 2026-08-30
 **Status:** Resolved. Fix landed upstream in `bim-guard` commit
-[`3659bcf5`](https://github.com/maicen/bim-guard/commit/3659bcf5)
+[`3659bcf5`](https://github.com/bim-guard/bim-guard/commit/3659bcf5)
 ("fix: key the geometry shape cache on the entity id, not the object
 address").
 
@@ -77,7 +77,7 @@ stable for the life of the model. An object that is not an ifcopenshell entity
 is measured without being cached rather than keyed on something unstable.
 
 Landed in `bim-guard` at
-[`app/modules/ifc_reader/ifc_geometry.py:237`](https://github.com/maicen/bim-guard/blob/main/app/modules/ifc_reader/ifc_geometry.py#L237)
+[`app/modules/ifc_reader/ifc_geometry.py:237`](https://github.com/bim-guard/bim-guard/blob/main/app/modules/ifc_reader/ifc_geometry.py#L237)
 (commit `3659bcf5`), with the reasoning preserved in the code comment at
 `:235-237`.
 
