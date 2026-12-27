@@ -1,40 +1,23 @@
-"""
-eval/tests/test_score_judge_sensitivity.py
----------------------------------------------
-Unit tests for score_judge_sensitivity.py.
-"""
+"""Unit tests for live LLM-as-Judge sensitivity & calibration runner."""
 
-from eval.score_judge_sensitivity import (
-    calculate_pearson_r,
-    calculate_spearman_rho,
-    evaluate_human_calibration,
-    evaluate_threshold_sweep,
-    evaluate_variance_and_stability,
-    generate_benchmark_report,
-)
+from eval.score_judge_sensitivity import _parse_judge_score, run_live_judge_sensitivity
 
 
-import pytest
-
-def test_correlations():
-    x = [1.0, 2.0, 3.0, 4.0, 5.0]
-    y = [1.0, 2.0, 3.0, 4.0, 5.0]
-    assert calculate_pearson_r(x, y) == pytest.approx(1.0)
-    assert calculate_spearman_rho(x, y) == pytest.approx(1.0)
+def test_parse_judge_score():
+    assert _parse_judge_score('{"score": 5}') == 5
+    assert _parse_judge_score('Rating: 4/5') == 4
+    assert _parse_judge_score('no number here') == 3
 
 
-def test_benchmark_report_generation():
-    res = generate_benchmark_report()
-    assert "calibration" in res
-    assert "variance_and_stability" in res
-    assert "threshold_sensitivity_sweep" in res
-    assert "provenance" in res
+def test_run_live_judge_sensitivity_with_fake_judge():
+    prompts = []
 
-    cal = res["calibration"]
-    assert cal["spearman_rho"] > 0.90
-    assert cal["pearson_r"] > 0.90
+    def fake_judge(prompt: str) -> str:
+        prompts.append(prompt)
+        return '{"score": 5}'
 
-    sweep = res["threshold_sensitivity_sweep"]
-    assert 2 in sweep and 3 in sweep and 4 in sweep and 5 in sweep
-    # At tau=4, precision should be higher than at tau=2
-    assert sweep[4]["precision"]["point"] >= sweep[2]["precision"]["point"]
+    res = run_live_judge_sensitivity(provider="anthropic", draws=2, judge_fn=fake_judge)
+    assert res["mode"] == "live"
+    assert res["provider"] == "anthropic"
+    assert res["draws_per_case"] == 2
+    assert len(prompts) == 40

@@ -299,7 +299,12 @@ async def part_b(sendable: list[dict]):
     for idx, chunk in enumerate(sendable, start=1):
         try:
             rules = await extractor.extract_rules_from_text(
-                chunk["filtered_text"], chunk_index=idx, total_chunks=len(sendable), model=model
+                chunk["filtered_text"],
+                chunk_index=idx,
+                total_chunks=len(sendable),
+                model=model,
+                temperature=0.0,
+                seed=42,
             )
         except Exception as exc:
             unparseable += 1

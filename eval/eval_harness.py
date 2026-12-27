@@ -297,7 +297,7 @@ def generate_rule_from_text(text):
 
     model = os.getenv("BIM_GUARD_RULE_MODEL", "gpt-4o-mini")
     extractor = LlamaIndexRuleGenerator()
-    rules = asyncio.run(extractor.extract_rules_from_text(text, model=model))
+    rules = asyncio.run(extractor.extract_rules_from_text(text, model=model, temperature=0.0, seed=42))
     return rules[0] if rules else None
 
 

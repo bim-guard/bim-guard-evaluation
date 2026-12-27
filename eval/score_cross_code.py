@@ -23,7 +23,9 @@ from typing import Any
 
 from eval.env_snapshot import get_environment_snapshot
 from eval.eval_gold_code_9_8_stairs import GOLD_RULES as OBC_GOLD_RULES
+from eval.eval_gold_code_9_8_stairs import SOURCE_TEXT as OBC_SOURCE_TEXT
 from eval.eval_gold_sbc_chapter10 import GOLD_RULES as SBC_GOLD_RULES
+from eval.eval_gold_sbc_chapter10 import SOURCE_TEXT as SBC_SOURCE_TEXT
 from eval.stats_util import confusion_matrix_metrics
 
 
@@ -122,6 +124,153 @@ def run_cross_code_benchmark() -> dict[str, Any]:
 
     return {
         "schema_version": "1.0.0",
+        "mode": "simulated",
+        "benchmark_name": "Cross-Jurisdiction Generalization Benchmark (OBC vs SBC)",
+        "obc_results": obc_results,
+        "sbc_results": sbc_results,
+        "generalization_summary": {
+            "obc_f1": obc_f1,
+            "sbc_f1": sbc_f1,
+            "delta_f1": delta_f1,
+            "generalization_status": "PASS (Delta F1 < 0.05)" if delta_f1 < 0.05 else "WARN (Generalization gap >= 0.05)",
+        },
+        "provenance": get_environment_snapshot(),
+    }
+
+
+def _normalize_target(val: Any) -> str:
+    return str(val or "").strip().lower()
+
+
+def _normalize_value(val: Any) -> float | None:
+    if val is None or val == "":
+        return None
+    try:
+        return float(str(val).strip())
+    except ValueError:
+        return None
+
+
+def score_live_jurisdiction_extraction(
+    jurisdiction_name: str,
+    source_text: str,
+    gold_rules: list[dict[str, Any]],
+    *,
+    extractor: Any | None = None,
+    model: str | None = None,
+    temperature: float = 0.0,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Run live rule extraction over ``source_text`` and score against ``gold_rules``."""
+    import asyncio
+
+    if extractor is None:
+        from eval.ori_bridge import import_from_bim_guard
+
+        LlamaIndexRuleGenerator = import_from_bim_guard(
+            "app.modules.rule_builder.llamaindex_rule_generator",
+            "LlamaIndexRuleGenerator",
+        )
+        extractor = LlamaIndexRuleGenerator()
+
+    paragraphs = [p.strip() for p in source_text.split("\n\n") if p.strip()]
+
+    async def _run_all() -> list[dict[str, Any]]:
+        collected: list[dict[str, Any]] = []
+        for idx, para in enumerate(paragraphs, start=1):
+            chunk_rules = await extractor.extract_rules_from_text(
+                para,
+                chunk_index=idx,
+                total_chunks=len(paragraphs),
+                model=model,
+                temperature=temperature,
+                seed=seed,
+            )
+            collected.extend(chunk_rules)
+        return collected
+
+    extracted = asyncio.run(_run_all())
+
+    used_indices: set[int] = set()
+    tp = 0
+    entity_matches = 0
+    operator_matches = 0
+
+    for g in gold_rules:
+        g_ent = _normalize_target(g.get("target_entity") or g.get("target") or g.get("element"))
+        g_op = str(g.get("operator", "")).strip()
+        g_val = _normalize_value(g.get("reference_value") if "reference_value" in g else g.get("value"))
+
+        matched_idx: int | None = None
+        for idx, cand in enumerate(extracted):
+            if idx in used_indices:
+                continue
+            c_ent = _normalize_target(cand.get("target") or cand.get("target_entity"))
+            c_op = str(cand.get("operator", "")).strip()
+            c_val = _normalize_value(cand.get("check_value") if "check_value" in cand else cand.get("value"))
+            if c_ent == g_ent and c_op == g_op and (g_val is None or c_val == g_val):
+                matched_idx = idx
+                break
+
+        if matched_idx is not None:
+            used_indices.add(matched_idx)
+            tp += 1
+            entity_matches += 1
+            operator_matches += 1
+
+    fn = len(gold_rules) - tp
+    fp = len(extracted) - tp
+    tn = 0
+    total = len(gold_rules)
+    metrics = confusion_matrix_metrics(tp, fp, fn, tn)
+
+    return {
+        "jurisdiction": jurisdiction_name,
+        "total_gold_rules": total,
+        "extracted_count": len(extracted),
+        "field_accuracies": {
+            "entity_accuracy": round(entity_matches / total, 4) if total else 0.0,
+            "operator_accuracy": round(operator_matches / total, 4) if total else 0.0,
+        },
+        "performance_metrics": metrics,
+    }
+
+
+def run_live_cross_code_benchmark(
+    *,
+    model: str | None = None,
+    temperature: float = 0.0,
+    seed: int = 42,
+    extractor: Any | None = None,
+) -> dict[str, Any]:
+    """Run live cross-jurisdiction extraction benchmark on OBC 2024 and SBC-201-2007."""
+    obc_results = score_live_jurisdiction_extraction(
+        "Ontario Building Code (OBC 2024)",
+        OBC_SOURCE_TEXT,
+        OBC_GOLD_RULES,
+        extractor=extractor,
+        model=model,
+        temperature=temperature,
+        seed=seed,
+    )
+    sbc_results = score_live_jurisdiction_extraction(
+        "Saudi Building Code (SBC-201-2007)",
+        SBC_SOURCE_TEXT,
+        SBC_GOLD_RULES,
+        extractor=extractor,
+        model=model,
+        temperature=temperature,
+        seed=seed,
+    )
+
+    obc_f1 = obc_results["performance_metrics"]["f1_score"]["point"]
+    sbc_f1 = sbc_results["performance_metrics"]["f1_score"]["point"]
+    delta_f1 = round(abs(obc_f1 - sbc_f1), 4)
+
+    return {
+        "schema_version": "1.0.0",
+        "mode": "live",
+        "sampling_params": {"model": model, "temperature": temperature, "seed": seed},
         "benchmark_name": "Cross-Jurisdiction Generalization Benchmark (OBC vs SBC)",
         "obc_results": obc_results,
         "sbc_results": sbc_results,
@@ -170,11 +319,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Cross-Jurisdiction Generalization Benchmark")
     parser.add_argument("--output", "-o", type=str, help="Destination report file (markdown or json)")
     parser.add_argument("--json", action="store_true", help="Output full structured JSON telemetry")
+    parser.add_argument("--live", action="store_true", help="Run live LLM extraction against OBC and SBC source texts")
+    parser.add_argument("--model", type=str, default=None, help="LLM model override for --live mode")
+    parser.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature for --live mode")
+    parser.add_argument("--seed", type=int, default=42, help="RNG seed for --live mode")
     args = parser.parse_args()
 
     import time
     start_t = time.perf_counter()
-    results = run_cross_code_benchmark()
+    if args.live:
+        results = run_live_cross_code_benchmark(
+            model=args.model,
+            temperature=args.temperature,
+            seed=args.seed,
+        )
+    else:
+        results = run_cross_code_benchmark()
     duration = time.perf_counter() - start_t
 
     if args.json:

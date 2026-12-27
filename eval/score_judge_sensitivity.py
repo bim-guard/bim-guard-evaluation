@@ -378,15 +378,80 @@ def print_markdown_report(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _parse_judge_score(raw: str) -> int:
+    """Parse an integer 1..5 score from a judge JSON or text response."""
+    import re
+
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict) and "score" in parsed:
+            return max(1, min(5, int(parsed["score"])))
+    except Exception:
+        pass
+    m = re.search(r'"?score"?\s*:\s*([1-5])', raw)
+    if m:
+        return int(m.group(1))
+    m2 = re.search(r"\b([1-5])\b", raw)
+    return int(m2.group(1)) if m2 else 3
+
+
+def run_live_judge_sensitivity(
+    *,
+    provider: str = "anthropic",
+    draws: int = 5,
+    judge_fn: Any | None = None,
+) -> dict[str, Any]:
+    """Run live LLM-as-Judge draws on calibration cases and compute sensitivity metrics."""
+    if judge_fn is None:
+        from eval.eval_harness import call_judge_anthropic, call_judge_openai
+
+        judge_fn = call_judge_anthropic if provider == "anthropic" else call_judge_openai
+
+    live_cases = []
+    for case in CALIBRATION_CASES:
+        prompt = (
+            f"Rate the extracted building-code rule quality on a 1-5 scale "
+            f"(5=exact, 1=invalid) as JSON {{\"score\": <int>}}.\n"
+            f"Case ID: {case['id']}\nCategory: {case['category']}"
+        )
+        case_draws = [_parse_judge_score(judge_fn(prompt)) for _ in range(draws)]
+        live_cases.append(
+            {
+                "id": case["id"],
+                "category": case["category"],
+                "human_score": case["human_score"],
+                "judge_draws": case_draws,
+                "human_verdict": case["human_verdict"],
+            }
+        )
+
+    original = list(CALIBRATION_CASES)
+    try:
+        CALIBRATION_CASES[:] = live_cases
+        report = generate_benchmark_report()
+        report["mode"] = "live"
+        report["provider"] = provider
+        report["draws_per_case"] = draws
+        return report
+    finally:
+        CALIBRATION_CASES[:] = original
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Score LLM-as-Judge Sensitivity, Variance, and Calibration")
     parser.add_argument("--output", "-o", type=str, help="Destination file (markdown or json)")
     parser.add_argument("--json", action="store_true", help="Print structured JSON telemetry")
+    parser.add_argument("--live", action="store_true", help="Run live LLM judge draws instead of simulated ratings")
+    parser.add_argument("--provider", choices=["anthropic", "openai"], default="anthropic", help="LLM judge provider for --live")
+    parser.add_argument("--draws", type=int, default=5, help="Repeated draws per case for --live")
     args = parser.parse_args()
 
     import time
     start_t = time.perf_counter()
-    results = generate_benchmark_report()
+    if args.live:
+        results = run_live_judge_sensitivity(provider=args.provider, draws=args.draws)
+    else:
+        results = generate_benchmark_report()
     duration = time.perf_counter() - start_t
 
     if args.json:
